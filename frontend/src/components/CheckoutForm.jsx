@@ -17,11 +17,12 @@ const CheckoutForm = ({ amount, onSuccess }) => {
     setLoading(true);
 
     try {
-      // UPDATED AXIOS: Added { withCredentials: true } to send the login token
+      // PRO TIP: Using a relative URL '/api/...' is correct for Vercel
+      // but only if you have a vercel.json file (see below)
       const { data } = await axios.post(
-        'http://localhost:5000/api/payment/process', 
+        '/api/payment/process', 
         { amount }, 
-        { withCredentials: true } 
+        { withCredentials: true }
       );
       
       const clientSecret = data.client_secret;
@@ -40,10 +41,17 @@ const CheckoutForm = ({ amount, onSuccess }) => {
         }
       }
     } catch (error) {
+      // Better error logging for Network Errors
       const message = error.response && error.response.data.message 
                       ? error.response.data.message 
                       : error.message;
-      toast.error(`Payment Error: ${message}`);
+      
+      if (message === 'Network Error') {
+        toast.error('Connection Error: Check if server is running or vercel.json is added.');
+      } else {
+        toast.error(`Payment Error: ${message}`);
+      }
+      console.error('Full Error Object:', error);
     }
     setLoading(false);
   };
